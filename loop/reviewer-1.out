@@ -1,15 +1,22 @@
-﻿Review complete ÔÇö **VERDICT: CHANGES_REQUIRED**, written to `loop/findings-1.md` and committed (`d4755b2`) along with the fixture ctx outputs.
+﻿**VERDICT: APPROVED** ÔÇö report written to `loop/findings-1.md` and committed as `c2aa231`.
 
-**The headline finding is ironic:** the builder's genericisation commit (`ed7ad45`) was thorough and correct, but its own committed audit report (`loop/builder-1.out:10`) restates the real employer name, founder name, and pipeline composition in full ÔÇö making it the only file in the tree that now violates hard rule 1. That's **F1, a blocker**. I also flagged (non-gating, for Tom) that the names live on in `ed7ad45`'s commit message and pre-fix history.
+## What I reviewed
 
-**F2 (major) came out of the workflow test:** `manual.py` leaves stdin decoding to the ambient environment. Running the prescribed `type ÔÇª | python ÔÇª` pipeline in PowerShell wrote a transcript with mojibake em-dashes and a stray BOM; the same command through a raw-byte `cmd` pipe was clean (both artefacts committed as evidence). It only decodes correctly on this machine because `PYTHONIOENCODING` happens to be exported by tooling ÔÇö nothing the repo controls (Python 3.12, UTF-8 mode off). Since the P0 evidence rule requires score-2 citations to match the source transcript verbatim, silent corruption is not tolerable. Fix: decode `sys.stdin.buffer` as `utf-8-sig` explicitly, and document a Windows-safe invocation in `manual.md`.
+This run's builder commits (`14ef735` docs staleness fixes, `30a0dcb` builder-response, `068387d` builder-1.out), widened to include `2443c28` ÔÇö the Challenger encoding and five library distillations, which landed *after* the previous run's approval and had never been reviewer-gated.
 
-**Workflow test results:**
-- Adapter run: structurally conformant (all schema frontmatter fields present, including the newly added `duration_min`); content fidelity fails under PowerShell per F2.
-- Idempotency: passes ÔÇö re-run refused with exit 1.
-- Consent gate: passes at skill-text level (S3's hard precondition is unambiguous), but it's prompt-enforced only ÔÇö noted as F5, no fix required.
-- S2/S3 dry-runs: both execute end to end. S3 produced a MEDDIC scorecard (8/12) where both score-2 elements cite quoted fixture language with timestamps, and partials are correctly capped (EB named but unmet = 1, champion untested = 1). Outputs are in `loop/fixtures/ctx/`.
+## Key outcomes
 
-Minor findings: blank `deal_file:` default with undefined downstream behaviour (F3), and S2/S3's silent dependency on a `playbook.md` that doesn't exist pre-S1 ÔÇö I had to infer MEDDIC to complete the dry-run (F4).
+- **F6 (typo) ÔÇö verified fixed.** `manual.md:9` now spells `PYTHONIOENCODING` correctly.
+- **F7 (mojibake in builder-2.out) ÔÇö rebuttal accepted.** All three grounds checked out against the files: the root cause is genuinely `run_loop.ps1:82` (PowerShell 5.1 decodes `claude -p` console output as the OEM codepage before `Out-File` re-encodes the damage), the builder prompt forbids touching that file, and the `.out` files are runner-owned artefacts with no company data.
+- **Previously ungated content passes.** `challenger.md` carries all nine schema sections in order, uses the same no-qualification-elements adaptation already approved for `spin.md`, and keeps research claims attributed rather than asserted as statistics. The five library files are honest own-words drafts (`read: pending`, owner-to-verify), with only one short attributed quote across the set.
+- **No secrets.** The `ANTHROPIC_API_KEY = "FIREWORKS"` string in the runner is a documented dummy; the real key is a mandatory script parameter.
 
-APPROVED next iteration requires F1ÔÇôF4 resolved or convincingly rebutted.
+## Workflow tests (all re-run, all pass)
+
+I deleted and regenerated the fixture call file via the documented raw-byte pipe with `PYTHONIOENCODING` cleared: schema-conformant, BOM-free, em-dashes intact, byte-identical to the approved fixture. The identical re-run refused with exit 1 (idempotency). The unknown-consent copy is unambiguously refused by S3's hard precondition (prompt-level enforcement, documented limitation). S2 and S3 dry-runs execute with the repo as-is; I re-verified every scorecard citation quote-by-quote against the fixture ÔÇö both score-2 elements cite verbatim buyer language with timestamps, and the stage-gate claim matches `meddic.md`'s gate table exactly.
+
+## Non-gating notes (no builder action)
+
+- **F8:** `builder-1.out` has the same runner-induced mojibake as builder-2.out ÔÇö the owner-side fix is one line in `run_loop.ps1` (`[Console]::OutputEncoding = [Text.UTF8Encoding]::new()`).
+- **F9:** the DEPLOYMENT.md checkbox "encode challenger.md; Fable review vs checklist" was ticked before this review ran; this approval makes it true in the merged state.
+- Standing owner items carried forward: the pre-fix commit *messages* still contain identifying names (rewrite history before the repo is ever shared), and the consent gate remains prompt-enforced by design.
