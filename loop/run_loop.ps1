@@ -18,6 +18,8 @@ param(
     [int]$MaxIterations = 4
 )
 
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
+
 $ErrorActionPreference = "Continue"
 $LoopDir  = $PSScriptRoot
 $RepoRoot = Split-Path -Parent $LoopDir
