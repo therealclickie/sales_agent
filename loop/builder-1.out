@@ -1,24 +1,23 @@
-Initial audit complete. Working tree is clean except for loop artefacts (`loop.log`, `builder-1.out`) which I was instructed not to touch.
+﻿Iteration complete. Summary of what I did this iteration:
 
-## Audit summary
+## Findings from `loop/findings-2.md` ÔÇö all addressed
 
-I reviewed the full repo against `SPEC.md`, `review/checklist.md`, `methodologies/_schema.md`, and the `CLAUDE.md` hard rules. Two findings required changes; everything else is conformant.
+The report was **APPROVED** (zero blockers/majors, all priors resolved). Two new minor findings:
 
-### Findings fixed
+- **F6 (typo `PYTHONIOENCODING`)** ÔÇö already fixed in commit `2443c28`; re-verified line 9 reads correctly. No further action.
+- **F7 (mojibake in `loop/builder-2.out`)** ÔÇö **rebutted** in `loop/builder-response-1.md`: root cause is `run_loop.ps1` (forbidden to touch), the `.out` is a runner-owned runtime artefact that isn't checklist-gated prose, and hand-editing it would be cosmetic and re-corrupted on the next loop run. No company data affected.
 
-**1. Company/prospect data in the engine repo (hard-rule violation)** — `ed7ad45`
-`SPEC.md`, `DEPLOYMENT.md`, and `ingest/README.md` named the first employer, its founder, and the live pipeline composition (two identifiable buyer accounts). CLAUDE.md rule 1 and the repo README forbid company/prospect/deal data here, and SPEC itself states the engine is company-agnostic so it travels between roles. Genericised to placeholders and category-level examples only. Verified: no company, founder, or account names remain in tracked content.
+## SPEC audit ÔÇö re-run, two real gaps fixed
 
-**2. `manual.py` schema-conformance gap** — `901466d`
-`manual.py` omitted the `duration_min` frontmatter field that `ingest/schemas/transcript.md` defines, so its output didn't conform exactly to the schema (checklist: adapters conform to `ingest/schemas/*`). Added as a blank fill-in field (duration is genuinely unknown for a manual paste) and noted it in `manual.md`. Smoke-tested: output is valid YAML and matches the schema field set.
+Methodologies, skills, ingest, and library all conform (P0 met, 9 schema sections in order, cross-refs resolve, hard rules present, no verbatim book text, no speculative integrations). The only gaps were **doc staleness** after Challenger was encoded:
 
-### Verified conformant (no changes needed)
+- `SPEC.md` ÔÇö line 54 ("queued" ÔåÆ "encoded"), build-plan "Next" line, and 0.3 changelog updated to mention Challenger.
+- `DEPLOYMENT.md` ÔÇö Phase 0 checkboxes updated (Challenger encoding marked done; library distillations marked "drafts done, owner to verify").
+- `methodologies/spin.md:95` ÔÇö "Challenger (when encoded)" ÔåÆ `` Challenger (`challenger.md`) `` so the cross-reference resolves.
 
-- **Methodology schema fidelity:** `meddic`, `meddpicc`, `spin` all have the 9 `_schema.md` sections in order with resolving cross-references; `challenger` is an acceptable stub (SPIN satisfies the P0 contrast-framework requirement).
-- **P0 requirements:** MEDDIC + MEDDPICC fully encoded + SPIN contrast ✓; S1–S3 operational ✓; deal-file single source of truth + versioned playbook changelog via iteration-log ✓; score-2 evidence rule ✓; consent-refusal + self-report cap-at-1 ✓.
-- **Skills hard rules:** S3 refuses `recording_consent: unknown`, requires quoted language + timestamp for score 2, caps debriefs at 1; S5 labels findings directional when closed outcomes < 30; all skills read normalised schemas only.
-- **Ingest contract:** env-var auth, idempotency (refuse-overwrite), context-repo-only output, no speculative builds (Otter/Read/HubSpot/Salesforce documented as verify-before-build, not built). `.gitignore` protects `.env` and `context/`.
-- **No verbatim book text** in `library/` (own-words distillation, copyright noted); no secrets.
-- **Docs** versions/claims consistent. The synthetic call fixture is fabricated, not real data.
+## Commits
 
-Ready for the reviewer pass.
+- `14ef735` docs: reflect challenger encoding in SPEC/DEPLOYMENT; fix spin cross-ref
+- `30a0dcb` loop: builder response to findings-2 ÔÇö F6 verified fixed, F7 rebutted
+
+The remaining working-tree changes (`loop/builder-1.out`, `loop/loop.log`) are pre-existing runner-owned artefacts ÔÇö left untouched as instructed.

@@ -16,3 +16,12 @@
 2026-08-18 11:51:25  === LOOP COMPLETE: APPROVED at iteration 2 ===
 2026-08-18 12:18:12  === Loop start ===
 2026-08-18 12:18:12  MaxIterations: 2
+2026-08-18 12:18:12  git: git.exe : warning: in the working copy of '.gitattributes', CRLF will be replaced by LF the next time Git touches it
+2026-08-18 12:18:12  git: At C:\dev\sales-copilot\loop\run_loop.ps1:37 char:5
+2026-08-18 12:18:12  git: +     & git @GitArgs 2>$tmp
+2026-08-18 12:18:12  git: +     ~~~~~~~~~~~~~~~~~~~~~
+2026-08-18 12:18:12  git:     + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+2026-08-18 12:18:12  git:     + FullyQualifiedErrorId : NativeCommandError
+2026-08-18 12:18:12  git:  
+2026-08-18 12:18:12  git: warning: in the working copy of 'loop/loop.log', CRLF will be replaced by LF the next time Git touches it
+2026-08-18 12:18:12  --- Iteration 1 : BUILDER (GLM) ---
