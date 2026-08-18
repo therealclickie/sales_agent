@@ -7,10 +7,11 @@ not as a later upgrade). The company is never named in this repo; this runbook i
 company-agnostic and travels with the engine.
 
 ## Phase 0 — now, pre-offer (engine repo only)
-- [x] Repo scaffolded; MEDDIC, MEDDPICC, SPIN encoded; S1–S5 written; manual.py tested
+- [x] Repo scaffolded; MEDDIC, MEDDPICC, SPIN, Challenger encoded; S1–S5 written; manual.py tested
 - [ ] Push to private GitHub (timestamped pre-employment commits)
-- [ ] GLM loop: encode challenger.md; Fable review vs checklist
-- [ ] Distil first library books (Qualified Sales Leader, Founding Sales)
+- [x] GLM loop: encode challenger.md; Fable review vs checklist
+- [ ] Distil first library books — drafts done (Qualified Sales Leader, Founding Sales, SPIN
+      Selling, MEDDICC, Gap Selling), owner to verify against sources
 - [ ] Capture library/tom.md via voice-note interviews
 - [ ] At offer: pre-existing IP carve-out sentence in the employment agreement
 

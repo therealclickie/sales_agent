@@ -51,7 +51,7 @@ repo may reference company data; `review/checklist.md` enforces this on every me
 1. **Methodology library** (`methodologies/`) — each framework encoded in the common schema
    (`_schema.md`): qualification fields with evidence standards, discovery question banks,
    stage gates, scoring rubrics, failure patterns, blend notes. MEDDIC is the reference
-   implementation; MEDDPICC, SPIN, Challenger queued.
+   implementation; MEDDPICC, SPIN and Challenger encoded.
 2. **Company context** (context repo) — `company.md`, `icp.md`, `playbook.md` (the deployed
    output, versioned), `deals/<slug>.md`, `calls/`, `iteration-log.md`.
 3. **Workflows** (`skills/`) — S1 intake & playbook generation, S2 pre-call prep, S3
@@ -101,9 +101,10 @@ book text, evidence-based scoring, no speculative integrations, secrets from env
 
 ## Build plan
 
-- **Week 0 (pre-offer, in progress):** repo scaffolded ✓; MEDDIC encoded ✓; `manual.py`
-  built and tested ✓. Next: MEDDPICC via the GLM→Fable loop; SPIN; book-note distillations;
-  capture `library/tom.md`.
+- **Week 0 (pre-offer, in progress):** repo scaffolded ✓; MEDDIC, MEDDPICC, SPIN and
+  Challenger encoded ✓; `manual.py` built and tested ✓; library distillations drafted
+  (owner to verify against sources). Next: verify library distillations against the books;
+  capture `library/tom.md` via voice-note interviews.
 - **Week 1 (on company access):** run S1 with real inputs; pressure-test the playbook with
   the founder.
 - **Week 2:** S2 + S3 live on real calls via `manual.py`.
@@ -124,10 +125,12 @@ book text, evidence-based scoring, no speculative integrations, secrets from env
 
 ## Changelog
 
-- **0.3 (Aug 2026):** MEDDPICC + SPIN encoded; "Development plays" section added to the
-  methodology schema (per-element build plays, not just qualification checks); S4/S5
-  completed; DEPLOYMENT.md fast-track runbook added, sequenced for an enterprise-heavy
-  first pipeline (regulated buyers where Paper Process and Competition apply from day one).
+- **0.3 (Aug 2026):** MEDDPICC + SPIN encoded; Challenger encoded as a second contrast
+  framework (alongside SPIN — both available, choose per buyer sophistication); "Development
+  plays" section added to the methodology schema (per-element build plays, not just
+  qualification checks); S4/S5 completed; DEPLOYMENT.md fast-track runbook added, sequenced
+  for an enterprise-heavy first pipeline (regulated buyers where Paper Process and
+  Competition apply from day one).
 
 - **0.2 (Aug 2026):** Added two-repo ownership split; adapters-not-endpoints decision;
   GLM 5.2 + Fable 5 build loop; consent and self-report scoring rules; manual-first ingest.

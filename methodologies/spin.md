@@ -92,5 +92,5 @@ questions exceeded ~20% of seller turns (research not done).
 - SPIN supplies discovery technique to MEDDIC/MEDDPICC's structure: run SPIN arcs INSIDE
   the pursuit of MEDDIC elements (Implication chains are how M and I reach evidence
   grade 2 in the buyer's own words).
-- Challenger (when encoded) occupies the same conversational layer with a teach-first
+- Challenger (`challenger.md`) occupies the same conversational layer with a teach-first
   stance; SPIN asks, Challenger reframes — choose per buyer sophistication, don't stack.
