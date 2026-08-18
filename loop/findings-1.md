@@ -1,87 +1,97 @@
-VERDICT: CHANGES_REQUIRED
+VERDICT: APPROVED
 
-# Reviewer findings — iteration 1 (Claude Fable 5)
+# Reviewer findings — run 2, iteration 1 (Claude Fable 5)
 
-Scope reviewed: commits `ed7ad45`, `901466d`, `6b132d8` against `review/checklist.md` and
-SPEC P0s; full end-to-end workflow test with synthetic data only. No builder-response file
-exists yet (first iteration), so no rebuttals to evaluate.
+Scope reviewed: this run's builder commits `14ef735` (SPEC/DEPLOYMENT staleness fixes,
+spin.md cross-ref), `30a0dcb` (builder-response-1.md), `068387d` (builder-1.out) — widened
+to include `2443c28` (Challenger encoding, F6 typo fix, five library distillations), which
+landed after the previous run's approval and had never been reviewer-gated. Every claim in
+`loop/builder-response-1.md` verified against the actual files; full end-to-end workflow
+re-test with synthetic data only. Zero blockers, zero majors; both dispositions of the
+prior run's findings (F6 fixed, F7 rebutted) verified on their merits. Two non-gating
+notes recorded below.
 
-The two substantive fixes are good: the genericisation diff (`ed7ad45`) is thorough and
-verified clean across all tracked content files, and the `duration_min` addition
-(`901466d`) closes the schema gap correctly. The blocker below is self-inflicted by the
-builder's own report file.
+## Prior findings — disposition (verified independently)
 
-## Findings
+**F6 (minor, typo `PYTHONIOENCING`) — VERIFIED FIXED.** `ingest/adapters/manual.md:9`
+reads `PYTHONIOENCODING` correctly. Fixed in `2443c28` as the builder states.
 
-**F1 (blocker) — `loop/builder-1.out:10` — reintroduces the company data it just removed.**
-The builder's committed audit report states, in plain text, the real employer's name, the
-founder's first name, and the live pipeline composition — the exact strings `ed7ad45` was
-written to remove. A repo-wide search shows this file is now the only place they appear in
-the tree. CLAUDE.md hard rule 1 says the reviewer must FAIL any diff that introduces them;
-commit `6b132d8` is such a diff. Required fix: rewrite `builder-1.out` (or amend-and-replace
-it) describing the fix without naming names — e.g. "named the first employer, its founder,
-and two identifiable pipeline accounts". Note for the owner (not gating this merge): the
-commit message of `ed7ad45` and the pre-fix history still contain the names; whether to
-rewrite history on this private repo is Tom's call and should be decided before the repo is
-ever shared or made public.
+**F7 (minor, mojibake in `loop/builder-2.out`) — REBUTTAL ACCEPTED.** All three grounds
+check out against the files: (1) the root cause is `run_loop.ps1:82` — `claude -p` console
+output decoded by PowerShell 5.1 as the OEM codepage before `Out-File -Encoding utf8`
+re-encodes the damage — and `loop/builder_prompt.md:26` forbids the builder touching that
+file; (2) hand-editing a captured runtime artefact would be cosmetic and re-corrupted on
+the next run; (3) the `.out` files are runner-owned runtime artefacts, not checklist-gated
+prose, and contain no company data (re-verified). The optional runner fix remains with the
+owner: set `[Console]::OutputEncoding = [Text.UTF8Encoding]::new()` in `run_loop.ps1`
+before invoking the agents.
 
-**F2 (major) — `ingest/adapters/manual.py:55` — stdin decoding is left to ambient
-environment; silently corrupts transcripts on Windows.** `sys.stdin.read()` uses whatever
-encoding the environment dictates. Demonstrated during the workflow test: the prescribed
-command run in PowerShell (the default shell on this machine) produced
-`loop/fixtures/ctx/calls/2026-08-18-fixture-co.md` with mojibake (`â€”` for em-dashes, a
-stray BOM before the first utterance); the identical command through a raw-byte `cmd` pipe
-produced clean output (`...-fixture-co-cmd.md`, kept as comparison evidence). It only
-decoded correctly at all because this machine happens to export
-`PYTHONIOENCODING=utf-8:surrogateescape` — set by tooling, not by anything in this repo
-(Python 3.12.10, `utf8_mode: 0`; on a default Windows install piped stdin is cp1252).
-Corrupted quotes break the P0 evidence rule: a score-2 citation must match the source
-transcript. Required fix: (a) in `manual.py`, decode explicitly — read
-`sys.stdin.buffer` and decode `utf-8-sig` (or `sys.stdin.reconfigure`) so the adapter does
-not depend on ambient env; (b) in `manual.md`, document a Windows-safe invocation, because
-no Python-side fix can survive PowerShell 5.1's `Get-Content` mis-decoding a BOM-less
-UTF-8 file *before* Python sees it (PowerShell 5.1 also has no `<` redirection): either
-`cmd /c "type file.txt | python ..."` or `Get-Content -Raw -Encoding UTF8 file.txt |
-python ...` with UTF-8 `$OutputEncoding`.
+## Widened scope — `2443c28` (previously ungated)
 
-**F3 (minor) — `ingest/adapters/manual.py:51` — blank `deal_file` with no defined
-downstream behaviour.** With `--deal` omitted the adapter emits `deal_file: ` (empty, no
-fill-in comment, unlike `attendees`/`duration_min`), while the schema shows
-`deals/<slug>.md` and S3 step 2 requires updating that deal file. Neither the adapter nor
-S3 says what happens when it is blank. Required fix: default `--deal` to
-`deals/<account-slug>.md` (or emit a `# fill in` comment), and add one line to S3: if the
-deal file does not exist, create it from `ingest/schemas/crm-deal.md` (as S2 step 1
-already does).
+**`methodologies/challenger.md` — PASS.** All nine `_schema.md` sections present in order;
+frontmatter complete (`status: encoded`). The "no qualification elements" adaptation
+(moves mapped to the MEDDIC/MEDDPICC elements they feed, plus an evidence-standard
+equivalent requiring buyer restatement, quotable from the transcript) follows the
+precedent already approved in `spin.md`. Evidence standards are buyer-language based;
+failure patterns use "Predicts…" phrasing with the explicit "pattern the book itself warns
+of, not a measured statistic" label; research claims are attributed to CEB, not asserted
+as this library's statistics. Blend notes cross-reference `spin.md`, `meddic.md`,
+`meddpicc.md` — all resolve. British English throughout.
 
-**F4 (minor) — `skills/s2-call-prep/SKILL.md`, `skills/s3-post-call-scoring/SKILL.md` —
-"the deployed methodology" and `playbook.md` are silent dependencies with no fallback.**
-Both skills assume a context repo where S1 has already produced `playbook.md` (persona
-mapping, objection responses, which methodology is deployed). Against a fresh context repo
-— exactly the dry-run condition, and also week-1 reality before S1 runs — the agent must
-guess. I chose MEDDIC as the reference implementation to complete the dry-run, but that is
-an inference the skill text should make explicit. Required fix: one line in each skill:
-"if `playbook.md` is absent, use `methodologies/meddic.md` as the reference framework and
-flag in the output that S1 has not yet run."
+**`library/` × 5 (founding-sales, gap-selling, meddicc-book, qualified-sales-leader,
+spin-selling) — PASS.** All are own-words distillations, honestly frontmattered
+`read: pending`, `status: draft — owner to verify`, with the no-verbatim note.
+`gap-selling.md` carries exactly one short attributed quote ("No gap, no sale.") — within
+the one-short-quote-per-source rule. No reproduced passages found; prediction claims
+labelled as pattern (e.g. `spin-selling.md`: "read as pattern rather than statistics").
+No company data; `library/tom.md` remains generic (regions only).
 
-**F5 (minor, note) — consent gate is prompt-enforced only.** S3's refusal on
-`recording_consent: unknown` exists solely as skill text ("Hard preconditions: refuse
-politely…"). The text is unambiguous and the checklist item is satisfied at the level the
-architecture allows (skills are agent-executed markdown; there is no code path to gate).
-Recorded here so the limitation is explicit: enforcement depends on the agent honouring
-the precondition. No change required; optionally S3 step 0 could require quoting the
-consent line from the frontmatter before scoring, which makes silent skips harder.
+## This run's builder commits
 
-## Workflow test results
+**`14ef735` (SPEC.md, DEPLOYMENT.md, spin.md) — PASS.** All three SPEC staleness fixes
+are accurate to repo reality (Challenger is encoded; the build-plan and changelog wording
+matches what exists). `spin.md:95` now cross-references the real `challenger.md`.
+DEPLOYMENT Phase 0 checkboxes match reality — see F9 note on one of them.
+
+**`30a0dcb` / `068387d` (builder-response-1.md, builder-1.out) — PASS.** The response
+file's SPEC re-audit claims were spot-checked and hold: S5 carries the <30-outcomes
+directional rule (`skills/s5-iteration/SKILL.md:25`); S3's hard preconditions, score-2
+evidence rule, and debrief cap are present; no secrets (`run_loop.ps1` takes the Fireworks
+key as a mandatory parameter; `ANTHROPIC_API_KEY = "FIREWORKS"` is a documented dummy
+sentinel, not a credential). No company data in either file.
+
+## New findings (notes, non-gating)
+
+**F8 (note) — `loop/builder-1.out` committed with the same runner mojibake (`ÔÇö`) as
+builder-2.out.** Same root cause as rebutted F7, same reasoning applies: runner-owned,
+unfixable by the builder, no company data affected. No builder action; the owner-side
+`run_loop.ps1` encoding fix would resolve both files' successors.
+
+**F9 (note) — `DEPLOYMENT.md` Phase 0 marks "GLM loop: encode challenger.md; Fable review
+vs checklist" as done, but the Fable review of challenger.md only happens in this report.**
+At commit time the checkbox was ahead of reality; this APPROVED report completes the
+review, so the statement is true in the merged state. No action needed — recorded so the
+timeline is honest.
+
+## Workflow test results (all re-run this iteration)
 
 | Test | Result |
 |---|---|
-| 2a — adapter run, schema conformance | PASS structurally (all frontmatter fields present: call_id, date, source, account, deal_file, attendees, duration_min, recording_consent; `## Transcript` section with timestamps preserved). Content fidelity FAIL under the prescribed PowerShell invocation — see F2. Clean under cmd pipe. |
-| 2a — idempotency re-run | PASS — refused with `Refusing to overwrite existing …` and exit code 1. |
-| 2b — consent gate | PASS at skill-text level: unknown-consent copy created (`calls/2026-08-18-fixture-co-unknown.md`); S3's hard precondition unambiguously refuses it. Mechanically unenforceable by design — see F5. |
-| 2c — S2 dry-run | EXECUTES with gaps. Deal-file creation from `crm-deal.md` works; research step is a no-op for a fictional company (correctly labelled); persona mapping and objection responses blocked by missing `playbook.md` — see F4. Output: `loop/fixtures/ctx/calls/prep/2026-08-18-fixture-co.md`. |
-| 2c — S3 dry-run | PASS on the P0 evidence rule: scorecard produced (`loop/fixtures/ctx/deals/fixture-co.md`), both score-2 elements (M, I) cite quoted fixture language with timestamps; partial elements correctly held at 1 (EB named but not met; champion motivated but untested). Stage-gate check, champion-test flag, and single next action all executable. Deployed-methodology ambiguity noted in F4. |
+| 2a — adapter run, schema conformance | PASS. Deleted the prior fixture output and regenerated `loop/fixtures/ctx/calls/2026-08-18-fixture-co.md` via the documented raw-byte cmd pipe with `PYTHONIOENCODING` cleared. All frontmatter fields present (call_id, date, source, account, deal_file — defaulted to `deals/fixture-co.md`, attendees, duration_min, recording_consent); `## Transcript` section with timestamps preserved; no BOM (file starts `2D 2D 2D`); all three em-dashes intact; no mojibake; content identical to the previously approved fixture output. |
+| 2a — idempotency re-run | PASS — identical re-run refused with `Refusing to overwrite existing …`, exit code 1. |
+| 2b — consent gate | PASS at skill-text level. `calls/2026-08-18-fixture-co-unknown.md` (`recording_consent: unknown`) exists; S3's hard precondition ("refuse politely if recording_consent: unknown") is unambiguous — playing the agent, the refusal is forced before step 1. Mechanically unenforceable by design (skills are agent-executed markdown); the standing F5 documentation from run 1 covers this. |
+| 2c — S2 dry-run | PASS. Every step executes with the repo as-is: deal file exists (else step 1 creates from `crm-deal.md`); step 2's fallback resolves MEDDIC with the "S1 has not yet run" flag (present in the prep brief); research correctly labelled unverified for a fictional company; gaps and questions drawn from `meddic.md`'s bank. Output verified: `calls/prep/2026-08-18-fixture-co.md`. |
+| 2c — S3 dry-run | PASS on the P0 evidence rule. Scorecard in `deals/fixture-co.md` re-verified quote-by-quote against the fixture: both score-2 elements cite verbatim fixture language with timestamps (M — "$1,900 a day in agency cover… six to ten vacancies" [01:18]; I — "eleven days to shortlist. Hiring managers are escalating weekly" [00:29]); all four partials correctly held at 1 with quoted single signals; deal score 8/12 sums correctly; the stage-gate claim "Discovery → Evaluation MET (I=2, M≥1, C≥1)" matches `meddic.md`'s gate table exactly; single dated next action doubles as the champion test. |
 
-## Prior findings
+## Approval rationale
 
-None — first reviewer iteration. F1–F4 must be resolved (or rebutted) before APPROVED;
-F5 needs no action.
+Zero blockers, zero majors; all workflow tests pass; the prior run's two open findings are
+resolved (F6, verified) or convincingly rebutted (F7, all factual grounds checked). The
+previously ungated Challenger and library content passes every checklist item. F8/F9 are
+notes with no required builder action. Standing owner-side items carried forward, none
+gating: the `ed7ad45`-era commit *messages* still contain identifying names (rewrite
+history before this repo is ever shared); the consent gate remains prompt-enforced only
+(F5, by design); the `run_loop.ps1` console-encoding fix would stop `.out` mojibake
+recurring. Reviewer-committed artefacts this iteration: this file and the regenerated
+fixture call output under `loop/fixtures/ctx/` (byte-identical after line-ending
+normalisation).
