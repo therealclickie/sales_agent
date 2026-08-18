@@ -6,7 +6,7 @@ Output: one normalised file per call into <context-repo>/calls/ per schemas/tran
 Idempotency: refuses to overwrite an existing call file.
 
 Encoding: the adapter reads `sys.stdin.buffer` and decodes `utf-8-sig` explicitly, so it
-does not depend on the ambient `PYTHONIOENCING` / locale — a default Windows piped-stdin
+does not depend on the ambient `PYTHONIOENCODING` / locale — a default Windows piped-stdin
 (cp1252) install no longer corrupts UTF-8 transcripts. A leading BOM is stripped.
 
 Windows-safe invocation: PowerShell 5.1 has no `<` redirection and `Get-Content` mis-decodes
