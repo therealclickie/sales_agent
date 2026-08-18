@@ -1,0 +1,15 @@
+﻿**VERDICT: APPROVED** ÔÇö written to `loop/findings-2.md` and committed (`640689e`), with only the findings file and refreshed fixture outputs under `loop/fixtures/ctx/` in the commit; `loop.log` and `reviewer-2.out` were left to the runner.
+
+**What I verified this iteration:**
+
+Every claim in `builder-response-2.md` checked against the actual files, and all four actionable prior findings are genuinely fixed:
+
+- **F1 (blocker, company data):** A repo-wide sweep for the employer name, the founder's first name, and the pipeline descriptions returns zero matches anywhere in the working tree. The rewritten `builder-1.out` stays generic. The standing non-gating note remains: the names survive in the `ed7ad45` commit message and pre-fix history ÔÇö rewriting history is Tom's call before this repo is ever shared.
+- **F2 (major, stdin encoding):** `manual.py` now decodes `sys.stdin.buffer` as `utf-8-sig`. I re-ran the adapter with `PYTHONIOENCODING` explicitly cleared (the variable that masked the bug last time): em-dashes decode correctly, output is BOM-free, and a separate BOM-prefixed payload test confirmed the BOM is stripped. `manual.md` documents both Windows-safe invocations.
+- **F3/F4 (minors):** `--deal` now defaults to `deals/<slug>.md` (confirmed in output), S3 creates a missing deal file from the schema, and both S2 and S3 fall back to `meddic.md` with an "S1 not yet run" flag when `playbook.md` is absent ÔÇö codifying exactly the inference the iteration-1 dry-run had to make ad hoc.
+
+**Workflow tests ÔÇö all pass:** adapter run is fully schema-conformant with clean content fidelity; idempotency re-run refuses with exit 1; consent gate refuses the `unknown` copy at skill-text level (F5 limitation stands as documented); S2 and S3 dry-runs now execute every step without guesswork, and both score-2 elements cite quoted fixture language with timestamps.
+
+**Two new non-gating minors recorded:** a `PYTHONIOENCING` typo in `manual.md:9`, and mojibake in the committed `builder-2.out` ÔÇö root-caused to the loop runner itself (`run_loop.ps1:82` pipes console output through PowerShell 5.1 before re-encoding; fixable by setting `[Console]::OutputEncoding` to UTF-8 in the runner, which is owner-maintained).
+
+The loop should terminate on this verdict.

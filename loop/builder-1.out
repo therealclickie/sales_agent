@@ -1,0 +1,24 @@
+Initial audit complete. Working tree is clean except for loop artefacts (`loop.log`, `builder-1.out`) which I was instructed not to touch.
+
+## Audit summary
+
+I reviewed the full repo against `SPEC.md`, `review/checklist.md`, `methodologies/_schema.md`, and the `CLAUDE.md` hard rules. Two findings required changes; everything else is conformant.
+
+### Findings fixed
+
+**1. Company/prospect data in the engine repo (hard-rule violation)** — `ed7ad45`
+`SPEC.md`, `DEPLOYMENT.md`, and `ingest/README.md` named the first employer, its founder, and the live pipeline composition (two identifiable buyer accounts). CLAUDE.md rule 1 and the repo README forbid company/prospect/deal data here, and SPEC itself states the engine is company-agnostic so it travels between roles. Genericised to placeholders and category-level examples only. Verified: no company, founder, or account names remain in tracked content.
+
+**2. `manual.py` schema-conformance gap** — `901466d`
+`manual.py` omitted the `duration_min` frontmatter field that `ingest/schemas/transcript.md` defines, so its output didn't conform exactly to the schema (checklist: adapters conform to `ingest/schemas/*`). Added as a blank fill-in field (duration is genuinely unknown for a manual paste) and noted it in `manual.md`. Smoke-tested: output is valid YAML and matches the schema field set.
+
+### Verified conformant (no changes needed)
+
+- **Methodology schema fidelity:** `meddic`, `meddpicc`, `spin` all have the 9 `_schema.md` sections in order with resolving cross-references; `challenger` is an acceptable stub (SPIN satisfies the P0 contrast-framework requirement).
+- **P0 requirements:** MEDDIC + MEDDPICC fully encoded + SPIN contrast ✓; S1–S3 operational ✓; deal-file single source of truth + versioned playbook changelog via iteration-log ✓; score-2 evidence rule ✓; consent-refusal + self-report cap-at-1 ✓.
+- **Skills hard rules:** S3 refuses `recording_consent: unknown`, requires quoted language + timestamp for score 2, caps debriefs at 1; S5 labels findings directional when closed outcomes < 30; all skills read normalised schemas only.
+- **Ingest contract:** env-var auth, idempotency (refuse-overwrite), context-repo-only output, no speculative builds (Otter/Read/HubSpot/Salesforce documented as verify-before-build, not built). `.gitignore` protects `.env` and `context/`.
+- **No verbatim book text** in `library/` (own-words distillation, copyright noted); no secrets.
+- **Docs** versions/claims consistent. The synthetic call fixture is fabricated, not real data.
+
+Ready for the reviewer pass.

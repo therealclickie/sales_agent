@@ -1,0 +1,15 @@
+﻿Review complete ÔÇö **VERDICT: CHANGES_REQUIRED**, written to `loop/findings-1.md` and committed (`d4755b2`) along with the fixture ctx outputs.
+
+**The headline finding is ironic:** the builder's genericisation commit (`ed7ad45`) was thorough and correct, but its own committed audit report (`loop/builder-1.out:10`) restates the real employer name, founder name, and pipeline composition in full ÔÇö making it the only file in the tree that now violates hard rule 1. That's **F1, a blocker**. I also flagged (non-gating, for Tom) that the names live on in `ed7ad45`'s commit message and pre-fix history.
+
+**F2 (major) came out of the workflow test:** `manual.py` leaves stdin decoding to the ambient environment. Running the prescribed `type ÔÇª | python ÔÇª` pipeline in PowerShell wrote a transcript with mojibake em-dashes and a stray BOM; the same command through a raw-byte `cmd` pipe was clean (both artefacts committed as evidence). It only decodes correctly on this machine because `PYTHONIOENCODING` happens to be exported by tooling ÔÇö nothing the repo controls (Python 3.12, UTF-8 mode off). Since the P0 evidence rule requires score-2 citations to match the source transcript verbatim, silent corruption is not tolerable. Fix: decode `sys.stdin.buffer` as `utf-8-sig` explicitly, and document a Windows-safe invocation in `manual.md`.
+
+**Workflow test results:**
+- Adapter run: structurally conformant (all schema frontmatter fields present, including the newly added `duration_min`); content fidelity fails under PowerShell per F2.
+- Idempotency: passes ÔÇö re-run refused with exit 1.
+- Consent gate: passes at skill-text level (S3's hard precondition is unambiguous), but it's prompt-enforced only ÔÇö noted as F5, no fix required.
+- S2/S3 dry-runs: both execute end to end. S3 produced a MEDDIC scorecard (8/12) where both score-2 elements cite quoted fixture language with timestamps, and partials are correctly capped (EB named but unmet = 1, champion untested = 1). Outputs are in `loop/fixtures/ctx/`.
+
+Minor findings: blank `deal_file:` default with undefined downstream behaviour (F3), and S2/S3's silent dependency on a `playbook.md` that doesn't exist pre-S1 ÔÇö I had to infer MEDDIC to complete the dry-run (F4).
+
+APPROVED next iteration requires F1ÔÇôF4 resolved or convincingly rebutted.

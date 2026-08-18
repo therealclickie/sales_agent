@@ -1,0 +1,5 @@
+.env
+context/*
+!context/README.md
+__pycache__/
+*.pyc

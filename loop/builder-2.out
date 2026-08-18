@@ -1,0 +1,23 @@
+﻿All findings addressed and committed. Summary of this iteration:
+
+## Findings from `loop/findings-1.md` ÔÇö disposition
+
+| # | Severity | Finding | Disposition |
+|---|---|---|---|
+| F1 | blocker | `builder-1.out` re-introduced company data | **Fixed** ÔÇö rewrote the audit report without naming the employer/founder/accounts; cleaned cp1252 mojibake. Repo-wide search for the identifying strings now returns nothing. |
+| F2 | major | `manual.py` stdin decoding depended on ambient env (corrupts UTF-8 on Windows) | **Fixed** ÔÇö reads `sys.stdin.buffer` and decodes `utf-8-sig` (BOM stripped); `manual.md` documents a Windows-safe invocation. Smoke-tested with an em-dash and a BOM-prefixed payload. |
+| F3 | minor | blank `deal_file` with no downstream behaviour | **Fixed** ÔÇö `--deal` defaults to `deals/<account-slug>.md`; S3 step 3 creates the deal file from `crm-deal.md` if missing. |
+| F4 | minor | silent `playbook.md` dependency in S2/S3 | **Fixed** ÔÇö both skills fall back to `methodologies/meddic.md` and flag "S1 not yet run" when `playbook.md` is absent. |
+| F5 | note | consent gate prompt-enforced only | **No action** ÔÇö per the reviewer's own note; limitation left explicit. |
+
+## SPEC.md re-audit
+No new gaps. P0s hold (MEDDIC+MEDDPICC+SPIN, S1ÔÇôS3 operational, score-2 evidence rule, consent refusal, self-report cap). Schema fidelity: the three `encoded` methodologies carry all 9 `_schema.md` sections in order with resolving cross-refs and per-element evidence standards; `challenger` is an acceptable stub. Skills hard rules hold (S3 evidence/consent/debrief cap, S5 <30 directional labelling, normalised-schemas-only). Ingest contract holds (env-var auth, idempotency, context-repo-only output, no speculative builds). Docs consistent; no company data, secrets, or verbatim book text.
+
+## Commits
+- `f5cb63e` loop: scrub company data from builder-1.out audit report
+- `0725008` ingest: decode stdin as utf-8-sig and default --deal in manual.py
+- `e47b1ff` skills: add playbook.md fallback and deal-file creation to S2/S3
+- `3785e3b` loop: add builder-response-2 addressing findings-1
+- `3fb11a7` loop: avoid embedding identifying strings in builder-response-2
+
+The rebuttal/response is in `loop/builder-response-2.md`. `loop/builder-2.out` and `loop.log` are left untouched (runner-owned runtime artefacts). One self-caught issue mid-iteration: my first response file quoted the verification grep pattern with the literal names inside a code span ÔÇö caught by re-running the same search, reworded, and committed.
